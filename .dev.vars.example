@@ -1,0 +1,5 @@
+# Copier en .dev.vars (jamais dans Git). En production : wrangler secret put NOM
+ADMIN_PASSWORD=remplacer-par-un-long-mot-de-passe-aleatoire
+SESSION_SECRET=remplacer-par-32-caracteres-aleatoires-ou-plus
+# Clé de test Turnstile (valide toujours) pour le développement local
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Générateur de code QR</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main>
+  <form id="qf" novalidate>
+    <h2>Générateur de code QR</h2>
+    <label>Lien à transformer en code QR<input id="u" type="url" placeholder="https://…" autocomplete="off"></label>
+    <label>Taille de l’image
+      <select id="sz"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px (impression)</option></select>
+    </label>
+    <label>Fiabilité
+      <select id="ec"><option value="M">Standard</option><option value="Q" selected>Élevée</option><option value="H">Maximale</option></select>
+    </label>
+    <label>Couleur
+      <select id="co"><option value="#0b3d78">Bleu marine</option><option value="#000000">Noir</option></select>
+    </label>
+    <small id="m"></small>
+    <canvas id="cv"></canvas>
+    <p id="info" class="where"></p>
+    <button type="button" id="dl">Télécharger en PNG</button>
+  </form>
+</main>
+<script src="/vendor/qrcode.js"></script>
+<script src="/qr/qr.js" defer></script>
+</body>
+</html>

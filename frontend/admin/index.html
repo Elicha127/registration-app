@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administration</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<main class="wide">
+  <form id="lg" hidden>
+    <h2>Administration</h2>
+    <label>Mot de passe<input type="password" id="pw" autocomplete="current-password"></label>
+    <small id="le"></small>
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <section id="db" hidden>
+    <div class="bar"><h2>Inscriptions <span id="tot"></span></h2><button id="out" class="ghost">Déconnexion</button></div>
+    <div id="stats"></div>
+    <div class="tools">
+      <input id="q" placeholder="Rechercher : nom, prénom, téléphone">
+      <button id="xl">EXPORTER LES INSCRIPTIONS EN EXCEL</button>
+    </div>
+    <div class="scroll">
+      <table><thead><tr><th>N°</th><th>Nom</th><th>Téléphone</th><th>Église / statut</th><th>Date</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+    <div class="pager"><button id="pv" class="ghost">‹</button><span id="pg"></span><button id="nx" class="ghost">›</button></div>
+  </section>
+</main>
+<script src="/vendor/xlsx.full.min.js"></script>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>
