@@ -39,6 +39,6 @@
 	],
 	// Clé publique Turnstile (de test). Remplacer par la vraie clé de site en production.
 	"vars": {
-		"TURNSTILE_SITEKEY": "1x00000000000000000000AA"
+		"TURNSTILE_SITEKEY": "0x4AAAAAAGZW9teCzJIYAKiJ"
 	}
 }
