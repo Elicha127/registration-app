@@ -1,4 +1,5 @@
 import C from './config.js';
+import { buildPass } from './pass.js';
 
 const enc = new TextEncoder();
 const PAGE = 25;
@@ -58,9 +59,10 @@ function clean(b) {
     v.study = b.study === 'oui' ? 1 : b.study === 'non' ? 0 : null;
     if (v.study === null) e.study = 'Veuillez répondre.';
     v.gift = (C.gifts || []).includes(b.gift) ? b.gift : '';
+    if (v.gift === 'Autres' && s(b.gift_other, 60)) v.gift = 'Autres : ' + s(b.gift_other, 60);
   }
-  // Le téléphone n’est demandé que pour les adventistes et les non-adventistes qui acceptent l’étude
-  const needPhone = v.adventist === 1 || v.study === 1;
+  // Contact (téléphone, e-mail) : uniquement pour un non-adventiste qui accepte l’étude biblique
+  const needPhone = v.study === 1;
   v.phone_norm = '';
   if (needPhone) {
     let p = s(b.phone, 30).replace(/[\s().-]/g, '');
@@ -84,12 +86,48 @@ async function turnstile(token, secret, ip) {
   f.append('secret', secret);
   f.append('response', String(token));
   if (ip !== 'local') f.append('remoteip', ip);
-  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f });
-  return (await r.json()).success === true;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: f });
+    return (await r.json()).success === true;
+  } catch (err) {
+    console.error('Turnstile injoignable', err);
+    return false;
+  }
+}
+
+
+// ---------- Pass PDF : jeton de téléchargement + envoi par e-mail (Brevo, facultatif) ----------
+const passKey = async (env, id) => (await hmac(env.SESSION_SECRET, 'pass:' + id)).slice(0, 24);
+const rowOf = (id, v) => ({ number: `${C.code}-${String(id).padStart(4, '0')}`, last_name: v.last_name, first_name: v.first_name, phone_norm: v.phone_norm, email: v.email, religion: v.religion, gift: v.gift, days: v.days });
+
+async function mailPass(env, row) {
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const bytes = buildPass(row, C);
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: C.organization, email: env.MAIL_FROM },
+      to: [{ email: row.email, name: `${row.first_name} ${row.last_name}` }],
+      subject: `Votre pass — ${C.title}`,
+      htmlContent: `<p>Bonjour ${esc(row.first_name)},</p><p>Merci pour votre inscription à la ${esc(C.title)} (${esc(C.dates)}).</p><p>Vous trouverez en pièce jointe votre <strong>pass</strong> (PDF) : il récapitule vos informations, votre choix de cadeau et vos jours de participation. Présentez-le à l’accueil pour recevoir votre cadeau.</p><p>À très bientôt !<br>${esc(C.organization)}</p>`,
+      attachment: [{ name: `pass-${row.number}.pdf`, content: btoa(String.fromCharCode(...bytes)) }],
+    }),
+  });
+  if (!res.ok) console.error('Brevo', res.status, await res.text());
+}
+
+async function passRoute(env, url) {
+  const id = Number(url.searchParams.get('i'));
+  const k = url.searchParams.get('k') || '';
+  if (!env.SESSION_SECRET || !Number.isInteger(id) || !k || !(await same(k, await passKey(env, id), env.SESSION_SECRET))) return json({ ok: false, error: 'Lien invalide.' }, 404);
+  const r = await env.DB.prepare(`SELECT ${COLS} FROM registrations WHERE id=?1 AND event_code=?2 AND is_adventist=0`).bind(id, C.code).first();
+  if (!r) return json({ ok: false, error: 'Introuvable.' }, 404);
+  return new Response(buildPass(r, C), { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="pass-${r.number}.pdf"`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 }
 
 // ---------- Routes publiques ----------
-async function register(req, env, url, ip) {
+async function register(req, env, url, ip, ctx) {
   if (!sameOrigin(req, url)) return json({ ok: false, error: 'Requête refusée.' }, 403);
   if (await limited(env.RL_REGISTER, ip)) return json({ ok: false, error: 'Trop de tentatives, réessayez dans une minute.' }, 429);
   if (!(req.headers.get('content-type') || '').includes('application/json')) return json({ ok: false, error: 'Format invalide.' }, 415);
@@ -104,7 +142,16 @@ async function register(req, env, url, ip) {
   try {
     const r = await env.DB.prepare('INSERT INTO registrations (event_code,last_name,first_name,phone_norm,email,gender,church,days,is_adventist,religion,wants_study,gift) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)')
       .bind(C.code, v.last_name, v.first_name, v.phone_norm || null, v.email || null, v.gender || null, v.church || null, v.days || null, v.adventist, v.religion || null, v.study, v.gift || null).run();
-    return json({ ok: true, number: `${C.code}-${String(r.meta.last_row_id).padStart(4, '0')}` }, 201);
+    const id = r.meta.last_row_id;
+    const out = { ok: true, number: `${C.code}-${String(id).padStart(4, '0')}` };
+    if (v.adventist === 0) {
+      if (env.SESSION_SECRET) out.pass = `/api/pass?i=${id}&k=${await passKey(env, id)}`;
+      if (v.email && env.BREVO_API_KEY && env.MAIL_FROM) {
+        out.mailed = true;
+        ctx.waitUntil(mailPass(env, rowOf(id, v)).catch((e) => console.error('Envoi du pass', e)));
+      }
+    }
+    return json(out, 201);
   } catch (err) {
     if (/UNIQUE/i.test(String(err.message))) return json({ ok: false, error: 'Ce numéro de téléphone est déjà inscrit.' }, 409);
     throw err;
@@ -176,12 +223,13 @@ async function admin(env, url, p, m) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname, m = req.method;
     const ip = req.headers.get('cf-connecting-ip') || 'local';
     try {
       if (p === '/api/config' && m === 'GET') return json({ ...C, siteKey: env.TURNSTILE_SITEKEY });
-      if (p === '/api/register' && m === 'POST') return await register(req, env, url, ip);
+      if (p === '/api/register' && m === 'POST') return await register(req, env, url, ip, ctx);
+      if (p === '/api/pass' && m === 'GET') return await passRoute(env, url);
       if (p === '/api/admin/login' && m === 'POST') return await login(req, env, url, ip);
       if (p.startsWith('/api/admin/')) {
         if (!(await isAdmin(req, env))) return json({ ok: false, error: 'Non autorisé.' }, 401);
@@ -190,7 +238,8 @@ export default {
       }
     } catch (err) {
       console.error(err);
-      return json({ ok: false, error: 'Erreur serveur.' }, 500);
+      const dev = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+      return json({ ok: false, error: dev ? 'Erreur serveur (local) : ' + String((err && err.message) || err) : 'Erreur serveur.' }, 500);
     }
     return json({ ok: false, error: 'Introuvable.' }, 404);
   },

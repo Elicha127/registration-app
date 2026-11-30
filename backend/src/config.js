@@ -11,7 +11,7 @@ export default {
   requireEmail: false,
   showGender: true,
   showDays: true,
-  gifts: ['Bible', 'Livre', 'Étude biblique'],
+  gifts: ['Bible', 'Livre', 'Étude biblique', 'Prière d’intercession', 'Autres'],
   //intro: 'Pendant neuf soirées, venez écouter, chanter et prier avec nous. Confirmez votre présence en une minute et invitez vos proches : il y a de la place pour tous.',
   //Contacts : numéros au format international (+228…), lien TikTok complet (https://www.tiktok.com/@compte).
   // Laisser vide ('') pour masquer.

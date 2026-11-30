@@ -21,6 +21,8 @@ function sync() {
   // Les champs masqués sont vidés : religion, étude et cadeau (non-adventistes), église (adventistes), contact
   if (adv !== 'non') {
     $('[name=religion]').value = '';
+    $('#gift-other').hidden = true;
+    $('#gift-other').value = '';
     document.querySelectorAll('input[name=study]').forEach((i) => (i.checked = false));
     const none = document.querySelector('input[name=gift][value=""]');
     if (none) none.checked = true;
@@ -43,6 +45,7 @@ function buildGifts(gifts) {
   const box = $('#gifts');
   box.append(chip('radio', 'gift', '', 'Aucun', true));
   gifts.forEach((g) => box.append(chip('radio', 'gift', g, g)));
+  box.addEventListener('change', () => { const o = $('#gift-other'); o.hidden = val('gift') !== 'Autres'; if (o.hidden) o.value = ''; });
 }
 
 function buildDays(days) {
@@ -98,13 +101,15 @@ fetch('/api/config').then((r) => r.json()).then((c) => {
   mount();
 });
 
-function thanks(adv, study, gift) {
+function thanks(adv, study, gift, d) {
   let m = adv === 'oui'
     ? 'Merci ! Votre présence est enregistrée. Venez avec vos proches : il y a de la place pour tous.'
     : study === 'oui'
       ? 'Merci ! Votre présence est enregistrée. Nous pourrons vous contacter sur WhatsApp pour commencer l’étude biblique.'
       : 'Merci ! Votre présence est enregistrée. À très bientôt !';
   if (gift) m += ' Cadeau choisi : ' + gift + '.';
+  if (d.pass) m += ' Téléchargez votre pass ci-dessous et présentez-le à l’accueil' + (gift ? ' pour recevoir votre cadeau' : '') + '.';
+  if (d.mailed) m += ' Une copie vous est aussi envoyée par e-mail.';
   return m;
 }
 
@@ -128,7 +133,9 @@ $('#f').addEventListener('submit', async (ev) => {
     const d = await r.json();
     if (d.ok) {
       $('#num').textContent = d.number;
-      $('#okmsg').textContent = thanks(body.adventist, body.study, body.gift);
+      const giftLabel = body.gift === 'Autres' && body.gift_other ? 'Autres : ' + body.gift_other : body.gift;
+      $('#okmsg').textContent = thanks(body.adventist, body.study, giftLabel, d);
+      if (d.pass) { $('#pass').href = d.pass; $('#pass-box').hidden = false; }
       f.hidden = true;
       $('#ok').hidden = false;
       return;
