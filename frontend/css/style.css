@@ -69,9 +69,12 @@ dialog::backdrop { background: rgba(7, 25, 52, .75); }
   display: block;
   width: 100%;
   height: auto;
-  max-height: 75vh; /* Limite la hauteur pour laisser de la place au bouton */
+  max-height: 75vh; 
   object-fit: contain;
-  border-radius: 14px;
+  border-radius: 16px; /* On garde les coins arrondis */
+  background: #fff; 
+  /* Ajout d'une ombre douce pour bien détacher l'affiche du fond */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
 }
 .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .cta { margin-top: 12px; }
