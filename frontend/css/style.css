@@ -45,6 +45,7 @@ button:disabled { opacity: .6; cursor: default; }
 /* Affiche en fenêtre au chargement */
 /* La fenêtre modale */
 /* 1. La fenêtre modale (dialog) : on laisse le navigateur la centrer */
+/* 1. La fenêtre modale */
 dialog { 
   width: 100%; 
   max-width: 500px; 
@@ -57,26 +58,44 @@ dialog {
 dialog::backdrop { background: rgba(7, 25, 52, .75); }
 /* Le conteneur de l'image */
 /* 2. Le conteneur : on met tout en colonne (image en haut, bouton en bas) */
+/* 2. Le conteneur (qui va contenir l'image ET la croix) */
 .dlg { 
-  position: relative; 
+  position: relative; /* INDISPENSABLE pour que la croix se place par rapport à ce bloc */
   display: flex; 
   flex-direction: column; 
   gap: 12px; 
 }
 
+/* 3. L'image (qui remplit tout sans espaces blancs) */
 .dlg img { 
   display: block; 
   width: 100%; 
   height: auto; 
   max-height: 80vh; 
-  object-fit: cover; /* C'est ÇA qui enlève les espaces blancs */
+  object-fit: cover; 
   border-radius: 16px; 
-  background: transparent; /* On enlève le fond blanc */
-  
-  /* On force l'image à découper ses propres coins */
+  background: transparent;
   clip-path: inset(0 round 16px); 
 }
-.close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+
+/* 4. LA CROIX (Le bouton fermer) */
+.close { 
+  position: absolute; 
+  top: 12px;   /* Un peu plus bas pour ne pas être collé au bord */
+  right: 12px; /* Un peu plus à gauche */
+  z-index: 10; /* FORCE la croix à passer AU-DESSUS de l'image */
+  width: 38px; 
+  height: 38px; 
+  margin: 0; 
+  padding: 0; 
+  border-radius: 50%; 
+  background: #fff; 
+  color: var(--navy); 
+  font-size: 1.5rem; 
+  line-height: 1; 
+  box-shadow: 0 2px 8px rgba(0,0,0,.3); 
+  cursor: pointer;
+}
 .cta { margin-top: 12px; }
 .link { width: auto; margin: 10px auto 0; padding: 6px 12px; background: none; color: var(--navy); font-size: .88rem; font-weight: 600; text-decoration: underline; cursor: pointer; outline: none; }
 
