@@ -46,34 +46,32 @@ button:disabled { opacity: .6; cursor: default; }
 /* La fenêtre modale */
 /* 1. La fenêtre modale (dialog) : on laisse le navigateur la centrer */
 dialog {
-  width: fit-content;       /* La modale prend la taille de l'image */
-  max-width: 95vw;          /* Ne dépasse pas 95% de la largeur de l'écran */
-  max-height: 95vh;         /* Ne dépasse pas 95% de la hauteur */
+  width: 100%;
+  max-width: 500px; /* Taille standard pour une affiche */
   padding: 0;
   border: 0;
-  background: transparent;  /* Fond transparent pour ne pas avoir de boîte blanche */
-  margin: auto;             /* Centre parfaitement */
+  background: transparent;
   overflow: visible;
+  margin: auto;
 }
 dialog::backdrop { background: rgba(7, 25, 52, .75); }
 /* Le conteneur de l'image */
-/* 2. Le conteneur : on le centre */
+/* 2. Le conteneur : on met tout en colonne (image en haut, bouton en bas) */
 .dlg {
   position: relative;
   display: flex;
-  justify-content: center;
+  flex-direction: column; /* C'est ça qui force le bouton à aller en dessous ! */
+  gap: 12px; /* Un petit espace entre l'image et le bouton */
 }
 
-/* 3. L'image : elle s'adapte à l'écran sans être coupée ni étirée */
+/* 3. L'image : elle prend la largeur de la modale et garde ses proportions */
 .dlg img {
   display: block;
-  width: auto;              /* Laisse l'image prendre sa largeur naturelle */
-  height: auto;             /* Garde les proportions (736x920) */
-  max-width: 100%;          /* Ne dépasse pas la largeur de l'écran */
-  max-height: 85vh;         /* Laisse de la place pour le bouton en dessous */
-  object-fit: contain;      /* Sécurité pour ne pas couper */
-  border-radius: 14px;      /* Les jolis bords arrondis */
-  background: #fff;         /* Le fond blanc reste collé à l'image */
+  width: 100%;
+  height: auto;
+  max-height: 75vh; /* Limite la hauteur pour laisser de la place au bouton */
+  object-fit: contain;
+  border-radius: 14px;
 }
 .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .cta { margin-top: 12px; }
