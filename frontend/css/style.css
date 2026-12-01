@@ -44,33 +44,36 @@ button:disabled { opacity: .6; cursor: default; }
 
 /* Affiche en fenêtre au chargement */
 /* La fenêtre modale */
-dialog { 
-  width: auto; 
-  max-width: 95vw; /* Ne dépasse jamais 95% de la largeur de l'écran */
-  max-height: 95vh; /* Ne dépasse jamais 95% de la hauteur de l'écran */
-  padding: 0; 
-  border: 0; 
-  background: transparent; 
-  overflow: visible; 
-  margin: auto; /* Centre la modale à l'écran */
+/* 1. La fenêtre modale (dialog) : on laisse le navigateur la centrer */
+dialog {
+  width: fit-content;       /* La modale prend la taille de l'image */
+  max-width: 95vw;          /* Ne dépasse pas 95% de la largeur de l'écran */
+  max-height: 95vh;         /* Ne dépasse pas 95% de la hauteur */
+  padding: 0;
+  border: 0;
+  background: transparent;  /* Fond transparent pour ne pas avoir de boîte blanche */
+  margin: auto;             /* Centre parfaitement */
+  overflow: visible;
 }
 dialog::backdrop { background: rgba(7, 25, 52, .75); }
 /* Le conteneur de l'image */
-.dlg { 
-  position: relative; 
-  display: flex; 
-  flex-direction: column; 
-  align-items: center; 
+/* 2. Le conteneur : on le centre */
+.dlg {
+  position: relative;
+  display: flex;
+  justify-content: center;
 }
-/* L'image de l'affiche */
-.dlg img { 
-  display: block; 
-  width: 100%;          /* Prend toute la largeur disponible dans la modale */
-  height: auto;         /* Garde le ratio de l'image (736x920) */
-  max-height: 85vh;     /* Laisse de la place pour le bouton en bas */
-  object-fit: contain;  /* S'assure que l'image n'est pas coupée */
-  border-radius: 14px; 
-  background: #fff; 
+
+/* 3. L'image : elle s'adapte à l'écran sans être coupée ni étirée */
+.dlg img {
+  display: block;
+  width: auto;              /* Laisse l'image prendre sa largeur naturelle */
+  height: auto;             /* Garde les proportions (736x920) */
+  max-width: 100%;          /* Ne dépasse pas la largeur de l'écran */
+  max-height: 85vh;         /* Laisse de la place pour le bouton en dessous */
+  object-fit: contain;      /* Sécurité pour ne pas couper */
+  border-radius: 14px;      /* Les jolis bords arrondis */
+  background: #fff;         /* Le fond blanc reste collé à l'image */
 }
 .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .cta { margin-top: 12px; }
