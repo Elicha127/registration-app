@@ -43,10 +43,25 @@ button:disabled { opacity: .6; cursor: default; }
 .bg::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(238,243,250,.86), rgba(238,243,250,.93)), url(/assets/affiche.jpg) center top / cover no-repeat; }
 
 /* Affiche en fenêtre au chargement */
-dialog { width: 100%; max-width: min(92vw, 500px); padding: 0; border: 0; background: transparent; overflow: visible; }
+dialog { 
+    width: 100%; 
+    max-width: min(92vw, 600px); /* Augmentez à 600px ou plus */
+    padding: 0; 
+    border: 0; 
+    background: transparent; 
+    overflow: visible; 
+}
 dialog::backdrop { background: rgba(7, 25, 52, .75); }
 .dlg { position: relative; }
-.dlg img { display: block; width: 100%; max-height: 80vh; object-fit: contain; border-radius: 14px; background: #fff; }
+.dlg img { 
+    display: block; 
+    width: 100%; 
+    height: auto;         /* L'image garde son ratio */
+    max-height: 85vh;     /* Un peu plus haut pour profiter de l'écran */
+    object-fit: contain;  /* Gardez contain si vous ne voulez rien couper */
+    border-radius: 14px; 
+    background: #fff; 
+}
 .close { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; margin: 0; padding: 0; border-radius: 50%; background: #fff; color: var(--navy); font-size: 1.5rem; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 .cta { margin-top: 12px; }
 .link { width: auto; margin: 10px auto 0; padding: 6px 12px; background: none; color: var(--navy); font-size: .88rem; font-weight: 600; text-decoration: underline; cursor: pointer; outline: none; }
